@@ -27,6 +27,9 @@ export const NAV_LINKS = [
   { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
+  // Standalone static page served from public/doer-to-leader/ (not a Next.js route),
+  // so it is linked with a plain <a> and a full page load.
+  { label: "Doer to Leader", href: "/doer-to-leader/", standalone: true },
 ];
 
 export const SOLUTIONS = [

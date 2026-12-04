@@ -146,13 +146,19 @@ export default function Navbar() {
                 );
               }
 
+              const desktopClass =
+                "px-3 py-2 text-sm font-medium text-navy-600 hover:text-ink transition-colors rounded-lg";
+
+              if (link.standalone) {
+                return (
+                  <a key={link.label} href={link.href} className={desktopClass}>
+                    <span className="link-underline">{link.label}</span>
+                  </a>
+                );
+              }
+
               return (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  className="px-3 py-2 text-sm font-medium text-navy-600 hover:text-ink
-                             transition-colors rounded-lg"
-                >
+                <Link key={link.label} href={link.href} className={desktopClass}>
                   <span className="link-underline">{link.label}</span>
                 </Link>
               );
@@ -267,13 +273,28 @@ export default function Navbar() {
                   );
                 }
 
+                const mobileClass =
+                  "block px-3 py-3 text-base font-medium text-navy-600 hover:text-ink rounded-lg hover:bg-navy-50 transition-colors";
+
+                if (link.standalone) {
+                  return (
+                    <a
+                      key={link.label}
+                      href={link.href}
+                      onClick={closeMobile}
+                      className={mobileClass}
+                    >
+                      {link.label}
+                    </a>
+                  );
+                }
+
                 return (
                   <Link
                     key={link.label}
                     href={link.href}
                     onClick={closeMobile}
-                    className="block px-3 py-3 text-base font-medium text-navy-600
-                               hover:text-ink rounded-lg hover:bg-navy-50 transition-colors"
+                    className={mobileClass}
                   >
                     {link.label}
                   </Link>

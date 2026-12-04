@@ -38,10 +38,12 @@ Handled by the `.htaccess` that ships in every build (`ErrorDocument 404 /404.ht
 - [ ] /360-calculator/ — enter headcount 1000, salary 50000, pyramid 20/80/100, hit "Reveal Risk Exposure" → TVR shows **$4.38M**
 - [ ] /contact/ — submit the form and confirm a REAL email arrives at ceo@zrutam.com (only works after step 1)
 - [ ] /solutions/posh/pulse-check/ — finish the quiz with your own work email: the full report shows on the page, and ceo@zrutam.com gets "POSH Pulse Check completed by …"
+- [ ] /doer-to-leader/ — the standalone "Doer to Leader" page opens from the nav bar (link after Contact), and the simulation video plays with its poster image
 - [ ] https://www.zrutam.com/sitemap.xml resolves
 - [ ] A made-up URL like /nope/ shows the branded 404 page
 
 ## Notes
 
+- Standalone pages (`/doer-to-leader/`, `/ai-cost/`) are plain HTML in `public/<name>/` and are copied unchanged into `out/<name>/` with their images and videos. Hostinger serves the folder's `index.html` on its own; `next dev` needs the dev-only rewrite in `next.config.mjs` to do the same locally.
 - `robots.txt` and `sitemap.xml` ship automatically from `public/` — they are already in `out/` after every build.
 - Fonts are self-hosted in `_next/static/media/` — no Google Fonts requests at runtime.
