@@ -1,0 +1,66 @@
+# Deploys the static site to Hostinger (www.zrutam.com) on every push to main.
+# Vercel deploys the same push on its own through its GitHub integration.
+#
+# One-time setup (GitHub repo -> Settings -> Secrets and variables -> Actions):
+#   Secrets:   FTP_SERVER    e.g. ftp.zrutam.com or the IP shown in hPanel -> Files -> FTP Accounts
+#              FTP_USERNAME  the FTP account username from hPanel
+#              FTP_PASSWORD  that FTP account's password
+#   Variable (optional): FTP_SERVER_DIR  folder the site lives in, relative to the
+#              FTP account's root. Defaults to "public_html/". Must end with "/".
+# Until the secrets exist, the deploy job is skipped instead of failing.
+
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_FTP_SECRETS: ${{ secrets.FTP_SERVER != '' && secrets.FTP_USERNAME != '' && secrets.FTP_PASSWORD != '' }}
+    steps:
+      - name: Skip when FTP secrets are not set
+        if: env.HAS_FTP_SECRETS != 'true'
+        run: echo "::notice::FTP_SERVER / FTP_USERNAME / FTP_PASSWORD secrets are not set; skipping the Hostinger deploy."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_FTP_SECRETS == 'true'
+
+      - uses: actions/setup-node@v4
+        if: env.HAS_FTP_SECRETS == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: env.HAS_FTP_SECRETS == 'true'
+        run: npm ci
+
+      - name: Build static site (out/)
+        if: env.HAS_FTP_SECRETS == 'true'
+        run: npm run build
+
+      # Uploads only files that changed since the last deploy (tracked in a
+      # .ftp-deploy-sync-state.json file on the server). It never wipes the
+      # server folder.
+      - name: Upload out/ to Hostinger
+        if: env.HAS_FTP_SECRETS == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./out/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+          timeout: 120000

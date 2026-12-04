@@ -2,6 +2,24 @@
 
 The site is a fully static export (Next.js `output: "export"`). No Node.js needed on the server — you upload plain HTML/CSS/JS files.
 
+## 0. Automatic deploys on push to `main`
+
+One `git push` to `main` deploys to both hosts:
+
+- **Vercel** (`zrutam-website.vercel.app`) — through Vercel's GitHub integration. Nothing to set up.
+- **Hostinger** (`www.zrutam.com`) — through the GitHub Action in `.github/workflows/deploy-hostinger.yml`. It runs `npm ci && npm run build` and uploads `out/` over FTPS, sending only the files that changed since the last deploy.
+
+One-time setup for the Hostinger action:
+
+1. hPanel → **Files → FTP Accounts**: note the FTP host and username, and set or reset the password if you don't have it. Note which folder the account opens in.
+2. GitHub repo → **Settings → Secrets and variables → Actions → Secrets** → add `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
+3. Only if the site's folder is **not** `public_html/` under the FTP account's root: on the **Variables** tab, add `FTP_SERVER_DIR` (e.g. `domains/zrutam.com/public_html/`, ending with `/`).
+4. GitHub repo → **Actions → Deploy to Hostinger → Run workflow** to deploy without a new push, and check the run turns green.
+
+Until the three secrets exist, the action skips the deploy instead of failing. If the upload step can't connect, the host may not accept FTPS: change `protocol: ftps` to `protocol: ftp` in the workflow.
+
+The manual steps below still work as a fallback.
+
 ## 1. Activate the forms — ✅ DONE (2026-07-15)
 
 Both the **contact form** and the **Risk Calculator email gate** post to Web3Forms. The live access key is already wired into `WEB3FORMS_ACCESS_KEY` in `src/lib/constants.ts` (commit 181adf9). Submissions arrive at the inbox the Web3Forms form was registered with — confirm in the Web3Forms dashboard that delivery points at **ceo@zrutam.com**.
